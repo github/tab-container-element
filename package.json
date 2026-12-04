@@ -28,10 +28,13 @@
     "test": "web-test-runner",
     "prepublishOnly": "npm run build",
     "postpublish": "npm publish --ignore-scripts --@github:registry='https://npm.pkg.github.com'",
-    "manifest": "custom-elements-manifest analyze"
+    "manifest": "custom-elements-manifest analyze",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts"
   },
   "prettier": "@github/prettier-config",
   "devDependencies": {
+    "@changesets/cli": "^2.30.0",
     "@custom-elements-manifest/analyzer": "^0.8.3",
     "@github/prettier-config": "^0.0.6",
     "@open-wc/testing": "^3.2.0",
