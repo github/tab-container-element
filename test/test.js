@@ -22,6 +22,77 @@ describe('tab-container', function () {
     })
   })
 
+  describe('deferred tablists', function () {
+    const buttons = `
+      <button type="button" role="tab">Tab one</button>
+      <button type="button" role="tab">Tab two</button>
+      <button type="button" role="tab">Tab three</button>
+    `
+    const panelMarkup = `
+      <div role="tabpanel">Panel one</div>
+      <div role="tabpanel">Panel two</div>
+      <div role="tabpanel">Panel three</div>
+    `
+
+    afterEach(function () {
+      document.body.innerHTML = ''
+    })
+
+    for (const [layout, tabMarkup] of [
+      ['managed tablist', buttons],
+      ['custom tablist', `<div role="tablist">${buttons}</div>`],
+      ['custom wrapper', `<div slot="tablist-wrapper"><div role="tablist">${buttons}</div></div>`],
+    ]) {
+      for (const delivery of ['together', 'panels later']) {
+        for (const defaultIndex of [0, 1]) {
+          it(`initializes a ${layout} delivered ${delivery} with default tab ${defaultIndex}`, async function () {
+            const outside = document.createElement('button')
+            outside.textContent = 'Outside'
+            const container = document.createElement('tab-container')
+            container.defaultTabIndex = defaultIndex
+            document.body.append(outside, container)
+            outside.focus()
+            const changedIndexes = []
+            container.addEventListener('tab-container-changed', event => changedIndexes.push(event.tabIndex))
+
+            if (delivery === 'panels later') {
+              container.innerHTML = tabMarkup
+              await Promise.resolve()
+              await Promise.resolve()
+              container.insertAdjacentHTML('beforeend', panelMarkup)
+            } else {
+              container.innerHTML = `${tabMarkup}${panelMarkup}`
+            }
+            await Promise.resolve()
+            await Promise.resolve()
+
+            const tabButtons = Array.from(container.querySelectorAll('[role="tab"]'))
+            const tabPanels = Array.from(container.querySelectorAll('[role="tabpanel"]'))
+            assert.equal(container.selectedTabIndex, defaultIndex)
+            assert.isTrue(container.activeTab === tabButtons[defaultIndex])
+            assert.isTrue(container.activePanel === tabPanels[defaultIndex])
+            assert.equal(tabButtons[defaultIndex].getAttribute('aria-selected'), 'true')
+            assert.equal(tabButtons[defaultIndex].getAttribute('tabindex'), '0')
+            assert.isTrue(document.activeElement === outside, 'initialization preserves focus')
+            assert.deepEqual(changedIndexes, [], 'initialization does not fire change events')
+            const internalWrapper = container.shadowRoot.querySelector('[part="tablist-tab-wrapper"]')
+            assert.equal(internalWrapper.getAttribute('role'), layout === 'managed tablist' ? 'tablist' : null)
+
+            tabButtons[2].click()
+            assert.isTrue(container.activeTab === tabButtons[2])
+            assert.isTrue(container.activePanel === tabPanels[2])
+            tabButtons[2].dispatchEvent(new KeyboardEvent('keydown', {code: 'Home', bubbles: true}))
+            tabButtons[0].dispatchEvent(new KeyboardEvent('keydown', {code: 'ArrowRight', bubbles: true}))
+            assert.isTrue(container.activeTab === tabButtons[1])
+            assert.isTrue(container.activePanel === tabPanels[1])
+            assert.isTrue(document.activeElement === tabButtons[1])
+            assert.deepEqual(changedIndexes, [2, 0, 1])
+          })
+        }
+      }
+    }
+  })
+
   describe('events', function () {
     it('preserves a zero event index and defaults an omitted index to null', function () {
       assert.strictEqual(new TabContainerChangeEvent('tab-container-change', {tabIndex: 0}).tabIndex, 0)

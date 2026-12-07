@@ -314,8 +314,10 @@ export class TabContainerElement extends HTMLElement {
       const customTabList = this.querySelector('[role=tablist]')
       const customTabListWrapper = this.querySelector('[slot=tablist-wrapper]')
       if (customTabListWrapper && customTabListWrapper.closest(this.tagName) === this) {
+        this.#tabListTabWrapper.removeAttribute('role')
         assignSlotWithFallback(tabListWrapper, customTabListWrapper)
       } else if (customTabList && customTabList.closest(this.tagName) === this) {
+        this.#tabListTabWrapper.removeAttribute('role')
         assignSlotWithFallback(tabListSlot, customTabList)
       } else {
         this.#tabListTabWrapper.role = 'tablist'
