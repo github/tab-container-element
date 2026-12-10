@@ -22,6 +22,69 @@ describe('tab-container', function () {
     })
   })
 
+  describe('keyboard event defaults', function () {
+    afterEach(function () {
+      document.body.innerHTML = ''
+    })
+
+    function createTabs(vertical = false) {
+      document.body.innerHTML = `
+        <tab-container>
+          <div role="tablist" aria-orientation="${vertical ? 'vertical' : 'horizontal'}">
+            <button type="button" role="tab">One</button>
+            <button type="button" role="tab">Two</button>
+            <button type="button" role="tab">Three</button>
+          </div>
+          <div role="tabpanel">One</div><div role="tabpanel">Two</div><div role="tabpanel">Three</div>
+        </tab-container>
+      `
+      return document.querySelector('tab-container')
+    }
+
+    for (const [code, vertical, index] of [
+      ['ArrowRight', false, 1],
+      ['ArrowLeft', false, 2],
+      ['ArrowDown', true, 1],
+      ['ArrowUp', true, 2],
+    ]) {
+      it(`prevents native scrolling for handled ${code}`, function () {
+        const container = createTabs(vertical)
+        const event = new KeyboardEvent('keydown', {code, bubbles: true, cancelable: true})
+        container.activeTab.dispatchEvent(event)
+
+        assert.equal(container.selectedTabIndex, index)
+        assert.isTrue(event.defaultPrevented)
+        assert.isTrue(document.activeElement === container.activeTab)
+      })
+    }
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      it(`leaves ${modifier} keyboard shortcuts alone`, function () {
+        const container = createTabs()
+        const event = new KeyboardEvent('keydown', {
+          code: 'ArrowRight',
+          bubbles: true,
+          cancelable: true,
+          [modifier]: true,
+        })
+        container.activeTab.dispatchEvent(event)
+
+        assert.equal(container.selectedTabIndex, 0)
+        assert.isFalse(event.defaultPrevented)
+      })
+    }
+
+    for (const code of ['KeyA', 'PageDown', 'ArrowDown']) {
+      it(`leaves unhandled ${code} unchanged in horizontal tabs`, function () {
+        const container = createTabs()
+        const event = new KeyboardEvent('keydown', {code, bubbles: true, cancelable: true})
+        container.activeTab.dispatchEvent(event)
+        assert.equal(container.selectedTabIndex, 0)
+        assert.isFalse(event.defaultPrevented)
+      })
+    }
+  })
+
   describe('events', function () {
     it('preserves a zero event index and defaults an omitted index to null', function () {
       assert.strictEqual(new TabContainerChangeEvent('tab-container-change', {tabIndex: 0}).tabIndex, 0)
