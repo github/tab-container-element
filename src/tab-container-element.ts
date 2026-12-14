@@ -248,6 +248,7 @@ export class TabContainerElement extends HTMLElement {
   }
 
   #handleKeydown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const tab = (event.target as HTMLElement)?.closest?.('[role="tab"]')
     if (!tab) return
     const tabs = this.#tabs
@@ -262,10 +263,12 @@ export class TabContainerElement extends HTMLElement {
       let index = currentIndex + 1
       if (index >= tabs.length) index = 0
       this.selectTab(index)
+      event.preventDefault()
     } else if (prevTab) {
       let index = currentIndex - 1
       if (index < 0) index = tabs.length - 1
       this.selectTab(index)
+      event.preventDefault()
     } else if (event.code === 'Home') {
       this.selectTab(0)
       event.preventDefault()
