@@ -183,6 +183,8 @@ export class TabContainerElement extends HTMLElement {
   #setupComplete = false
   #internals!: ElementInternals | null
   connectedCallback(): void {
+    if (this.#setupComplete) return
+
     this.#internals ||= this.attachInternals ? this.attachInternals() : null
     const shadowRoot = this.shadowRoot || this.attachShadow({mode: 'open', slotAssignment: 'manual'})
     const tabListContainer = document.createElement('slot')

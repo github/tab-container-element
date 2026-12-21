@@ -111,6 +111,19 @@ describe('tab-container', function () {
       return expect(tabContainer).to.be.accessible()
     })
 
+    it('keeps the current tab and panel usable when reconnected', function () {
+      tabs[2].click()
+      tabContainer.remove()
+      document.body.append(tabContainer)
+
+      assert.equal(tabContainer.activeTab, tabs[2])
+      assert.equal(tabContainer.activePanel, panels[2])
+
+      tabs[0].click()
+      assert.equal(tabContainer.activeTab, tabs[0])
+      assert.equal(tabContainer.activePanel, panels[0])
+    })
+
     it('the second tab is still selected', function () {
       assert.deepStrictEqual(tabs.map(isSelected), [false, true, false], 'Second tab is selected')
       assert.deepStrictEqual(panels.map(isHidden), [true, false, true], 'Second panel is visible')
