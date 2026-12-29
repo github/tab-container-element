@@ -50,8 +50,8 @@ To reuse one panel, set every tab's `aria-controls` to the same panel ID. Give e
 ```html
 <tab-container>
   <div role="tablist" aria-label="Projects">
-    <button role="tab" id="recent" aria-controls="projects" aria-selected="true">Recent</button>
-    <button role="tab" id="all" aria-controls="projects" tabindex="-1">All</button>
+    <button type="button" role="tab" id="recent" aria-controls="projects" aria-selected="true">Recent</button>
+    <button type="button" role="tab" id="all" aria-controls="projects" tabindex="-1">All</button>
   </div>
   <div role="tabpanel" id="projects" aria-labelledby="recent"></div>
 </tab-container>

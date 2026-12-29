@@ -55,6 +55,18 @@ describe('tab-container', function () {
       assert.equal(panels[0].getAttribute('aria-labelledby'), 'one')
     })
 
+    it('updates tab references in a list without replacing other labels', function () {
+      panels[0].setAttribute('aria-labelledby', ' heading  one\tstatus ')
+      tabContainer.selectTab(1)
+      assert.equal(panels[0].getAttribute('aria-labelledby'), 'heading two status')
+      panels[0].setAttribute('aria-labelledby', ' two ')
+      tabContainer.selectTab(0)
+      assert.equal(panels[0].getAttribute('aria-labelledby'), 'one')
+      panels[0].setAttribute('aria-labelledby', 'heading')
+      tabContainer.selectTab(1)
+      assert.equal(panels[0].getAttribute('aria-labelledby'), 'heading')
+    })
+
     it('preserves the label and selection when cancelled', function () {
       tabContainer.addEventListener('tab-container-change', event => event.preventDefault())
       tabContainer.selectTab(1)

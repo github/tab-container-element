@@ -407,12 +407,15 @@ export class TabContainerElement extends HTMLElement {
 
     selectedTab.setAttribute('aria-selected', 'true')
     selectedTab.setAttribute('tabindex', '0')
-    if (
-      sharedPanel &&
-      selectedTab.id &&
-      tabs.some(tab => tab.id && tab.id === selectedPanel.getAttribute('aria-labelledby'))
-    ) {
-      selectedPanel.setAttribute('aria-labelledby', selectedTab.id)
+    if (sharedPanel && selectedTab.id) {
+      const labels = selectedPanel.getAttribute('aria-labelledby')?.trim().split(/\s+/)
+      if (labels) {
+        const tabIds = new Set(tabs.map(tab => tab.id).filter(Boolean))
+        if (labels.some(id => tabIds.has(id))) {
+          const updated = labels.map(id => (tabIds.has(id) ? selectedTab.id : id))
+          selectedPanel.setAttribute('aria-labelledby', updated.join(' '))
+        }
+      }
     }
     assignSlotWithFallback(this.#panelSlot, selectedPanel)
     selectedPanel.hidden = false
