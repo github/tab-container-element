@@ -43,6 +43,20 @@ If none of the tabs have `aria-selected=true`, then the first tab will be select
 </tab-container>
 ```
 
+### Sharing a panel
+
+To reuse one panel, set every tab's `aria-controls` to the same panel ID. Give each tab a unique ID and label the panel with the active tab. The label follows selection when it points to a tab. Update the contents on `tab-container-changed` so a cancelled change leaves the current contents intact.
+
+```html
+<tab-container>
+  <div role="tablist" aria-label="Projects">
+    <button type="button" role="tab" id="recent" aria-controls="projects" aria-selected="true">Recent</button>
+    <button type="button" role="tab" id="all" aria-controls="projects" tabindex="-1">All</button>
+  </div>
+  <div role="tabpanel" id="projects" aria-labelledby="recent"></div>
+</tab-container>
+```
+
 ### Events
 
 - `tab-container-change` (bubbles, cancelable): fired on `<tab-container>` before a new tab is selected and visibility is updated. `event.tab` is the tab that will be focused, `event.tabIndex` is the 0-based index of the `tab` and `tab.panel` is the panel that will be shown if the event isn't cancelled.
