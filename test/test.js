@@ -22,6 +22,53 @@ describe('tab-container', function () {
     })
   })
 
+  describe('shared panel', function () {
+    beforeEach(function () {
+      document.body.innerHTML = `
+        <tab-container>
+          <div role="tablist">
+            <button role="tab" id="one" aria-controls="results">One</button>
+            <button role="tab" id="two" aria-controls="results">Two</button>
+          </div>
+          <div role="tabpanel" id="results" aria-labelledby="one"></div>
+        </tab-container>
+      `
+      tabContainer = document.querySelector('tab-container')
+      tabs = tabContainer.querySelectorAll('[role="tab"]')
+      panels = tabContainer.querySelectorAll('[role="tabpanel"]')
+    })
+
+    afterEach(function () {
+      tabContainer.remove()
+    })
+
+    it('keeps the panel mounted and labels it with the selected tab', function () {
+      let changed
+      tabContainer.addEventListener('tab-container-changed', event => (changed = event))
+      tabs[1].click()
+      assert.isTrue(isSelected(tabs[1]))
+      assert.equal(changed.tabIndex, 1)
+      assert.equal(changed.panel, panels[0])
+      assert.isFalse(isHidden(panels[0]))
+      assert.equal(panels[0].getAttribute('aria-labelledby'), 'two')
+      tabContainer.selectTab(0)
+      assert.equal(panels[0].getAttribute('aria-labelledby'), 'one')
+    })
+
+    it('preserves the label and selection when cancelled', function () {
+      tabContainer.addEventListener('tab-container-change', event => event.preventDefault())
+      tabContainer.selectTab(1)
+      assert.isTrue(isSelected(tabs[0]))
+      assert.equal(panels[0].getAttribute('aria-labelledby'), 'one')
+    })
+
+    it('does not reuse a panel when a tab points elsewhere', function () {
+      tabs[1].setAttribute('aria-controls', 'other')
+      tabContainer.selectTab(1)
+      assert.isTrue(isSelected(tabs[0]))
+    })
+  })
+
   describe('events', function () {
     it('preserves a zero event index and defaults an omitted index to null', function () {
       assert.strictEqual(new TabContainerChangeEvent('tab-container-change', {tabIndex: 0}).tabIndex, 0)
